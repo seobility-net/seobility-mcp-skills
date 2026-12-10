@@ -200,7 +200,7 @@ Five projects covering different scopes of one domain all returned `backlinks: 6
 in `list_projects`, and `get_backlinks_new` returns the same rows whichever of them you pass.
 Word every backlink finding as "the domain", not "this project".
 
-### One page of a larger total, with no way to reach the rest
+### One page of a larger total
 
 | Tool | Rows returned | `pagination.total` | Payload |
 |---|---|---|---|
@@ -211,6 +211,10 @@ Both take `limit` and `offset` (a multiple of `limit`). Page one holds the newes
 both covered exactly the seven days from 07.09. to 13.09. On a domain with less link movement
 the same 100 rows will span months instead, which is why the window has to be read from the data
 rather than assumed.
+
+Both are billed by the rows they return. Page one is the
+week on a busy domain; fetch further pages only when `weekly_deltas.py` says the window reaches
+past the page you have.
 
 ### The date field differs between the two
 
@@ -327,5 +331,10 @@ A full run is about ten to fifteen calls: `list_projects`, `get_keyword_count`,
 `get_backlinks_overview`, `list_crawls`, `get_rankings_overview`,
 `get_rankings_winners_and_losers`, `get_site_audit_problems`, `get_backlinks_new`,
 `get_backlinks_lost`, `get_health_status`, and one `get_report` per audit job. Every MCP call is billed against
-the account's credit balance, which `get_credits` reports along with the monthly allowance and
-the reset date.
+the account's credit balance, which `get_credits` reports along with the plan allowance, booked
+credit packs and the reset date.
+
+Since December 2026, `list_crawls`, `get_report` and the two backlink lists
+bill per row returned, so their `limit` sets the cost: `list_crawls` with `limit: 10`, `get_report`
+with `limit: 10` to name URLs, and one page of each backlink list. The two backlink pages are the
+largest item of a run. `list_projects` is free.

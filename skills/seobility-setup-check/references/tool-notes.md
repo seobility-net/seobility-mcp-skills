@@ -78,13 +78,25 @@ quote those, not 15 and 1.
 ### `get_credits` — the budget every skill in the library spends
 
 ```json
-{"credits": 30000, "monthly_limit": 40000, "reset_at": "2026-10-01 10:00:00",
- "usage": [{"month": "2026-09", "credits": 1400, "calls": 200}]}
+{"credits": 8000, "monthly_limit": 10000, "reset_at": "2026-12-25 10:00:00",
+ "in_freetrial": false, "plan_allowance": 10000, "pack_credits": 0,
+ "plan_remaining": 8000, "pack_remaining": 0,
+ "packs": {"20k": 0, "100k": 0, "20k_cancelled": 0, "100k_cancelled": 0},
+ "usage": [{"month": "2026-12", "credits": 2000, "calls": 50}]}
 ```
 
-(Values illustrative.) Stored-data calls (everything this skill makes) are
-the cheap end; the live tools (`seo_check`, `ranking_check`, `keyword_check`) are the expensive
-end and are not used here.
+(Values illustrative; shape verified 10.12.2026.) `credits` is
+the total balance left, plan and packs together. `plan_allowance` and `plan_remaining` are the
+monthly plan credits, `pack_credits` and `pack_remaining` the booked credit packs, which are spent
+after the plan credits and do not roll over. `monthly_limit` is still there and equals
+`plan_allowance`. The call itself is free.
+
+Since December 2026, many stored-data reads are billed per row returned (`list_keywords`, `list_crawls`,
+`list_competitors`, `get_report`, `get_rankings_keyword_suggestions`), so a call's cost follows
+its `limit`. The live tools (`seo_check`, `ranking_check`, `keyword_check`) are still the
+expensive end and are not used here. When the balance runs low, tool responses carry a short
+warning; when it is empty, the error names the reset date
+and how to add credits. Pass either on to the user as it stands, without a credit figure of your own.
 
 `usage` is a per-month history, so it also answers "am I about to run out before the reset".
 That is the only time a setup check needs it: call it for an account-wide sweep or a budget
@@ -205,7 +217,8 @@ as fact.
 
 ### `list_crawls` and the baseline
 
-`list_crawls` takes `limit` (default 100). Rows carry `completion_reason`, `is_stopped`,
+`list_crawls` takes `limit` (default 100, at most 500) and bills every row, so always pass
+`limit: 10`; a project crawled every three days has 24 rows after ten weeks. Rows carry `completion_reason`, `is_stopped`,
 `data_removed`, `pages_crawled`, `pages_found` and `pages_indexable`. A stopped crawl still reads
 `status: "done"` and 100%; only `completion_reason: "stopped"` / `is_stopped: true` give it away.
 The baseline for a comparison is the last regular completed crawl: skip stopped crawls, crawls
@@ -365,9 +378,14 @@ reports switched off — and useless for the setup question it appears to answer
 
 ### `get_rankings_keyword_suggestions` is the 116k-character context bomb
 
-**Up to 500 rows (0 to 500 observed) with no paging and no filter parameter** — 116,000 characters
-on a project with *four* monitored keywords. This is the call behind reported 110–117k-character responses
-eating a context window, and it reproduces on the smallest project in the account.
+Up to 500 suggestions (0 to 500 observed) and no filter parameter. 500 rows came to 116,000
+characters on a project with *four* monitored keywords: the call behind reported 110–117k-character
+responses eating a context window, and it reproduces on the smallest project in the account.
+
+**Since December 2026 (verified 10.12.2026):** 100 rows by default, `limit` and `offset` work,
+`pagination.total` gives the full count (500), and every row is billed. Rows come sorted by
+`rating`, highest first, so the default 100 already hold the best candidates. Call it without
+`limit` and never page further: the shortlist takes the top 10.
 
 Never call it without sending the result through `scripts/setup_check.py suggestions`.
 
@@ -530,4 +548,8 @@ added only when the coverage or competitor section found a gap worth filling.
 plan-gated feature is actually in question.
 
 None of these are live tools, so none of them carry the per-check cost of `seo_check`,
-`ranking_check` or `keyword_check`.
+`ranking_check` or `keyword_check`. Since December 2026, though, `list_keywords`, `list_crawls`,
+`list_competitors` and `get_rankings_keyword_suggestions` bill every row returned:
+`list_keywords` is the largest item of a run, in proportion to the monitored set. Pass the `limit`
+each section names (`list_crawls` 10, `list_keywords` 500 with paging, suggestions the default).
+`list_projects` and `get_credits` are free.

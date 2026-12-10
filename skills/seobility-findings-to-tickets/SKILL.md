@@ -294,8 +294,9 @@ quietly because it did not deserve a ticket: move it, visibly.
 Only for the units you ticket, filtered to the defect:
 `get_report(project_id, analysis="title-problems", problems=["title_long"])`.
 
-- **Page through the rows.** `get_report` returns 100 rows by default; `limit` and `offset` reach
-  the rest (`offset` a multiple of `limit`). Pull every page of a unit you ticket and stop on a
+- **Page through the rows.** `get_report` returns 100 rows by default and at most 500 per call;
+  `limit` and `offset` reach the rest (`offset` a multiple of `limit`). Every row is billed, so
+  pull rows only for units you ticket. Pull every page of a unit you ticket and stop on a
   short page (on grouped reports `total` is not a row count). Rows of grouped reports list at most
   4 pages each; the full set comes from `get_sublist(analysis: duplicate-text-paragraphs, item:
   <hash>)` (its `limit` is ignored). If you stop early, the list is a sample and the ticket says so: *"78 of 91 findings
@@ -458,7 +459,8 @@ ticket.
 ## The one number you may add
 
 If the user wants tickets ordered by business value rather than by the audit's weight,
-`get_rankings_landingpages(project_id)` lists the pages that hold rankings: a template defect on
+`get_rankings_landingpages(project_id, limit: 500)` lists the pages that hold rankings (100
+without `limit`; `pagination.total` says whether you have them all): a template defect on
 ranking pages outranks the same defect on pages nobody reaches. Only on request, once, and named
 for what it is: a re-ordering by ranking pages, not a prediction. There is no Search Console
 connection in this data; traffic figures have to come from the user's own export.

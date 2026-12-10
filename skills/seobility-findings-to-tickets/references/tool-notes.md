@@ -103,6 +103,13 @@ About 60 of its rows carry `count: 0`, roughly 8,000 tokens per project.
 until a short page comes back. A wrong offset returns `invalid_offset_to_limit` (its message
 quotes "limit 50" whatever limit you sent). `limit: 1` is also the cheapest way to read `filters`.
 
+**Billing per row (since December 2026, verified 10.12.2026):** `get_report`, `get_sublist`,
+`list_crawls`, `get_rankings_landingpages`, `get_page_incoming_links` and
+`get_page_outgoing_links` are billed by the rows they return, and an empty result costs nothing. A
+`limit` above 500 is cut to 500 (`pagination.limit` shows 500). The other `get_page_*` detail
+calls are billed per row up to a cap per call. Fetch rows only for the units you
+ticket, and keep probes at `limit: 1`.
+
 On grouped reports (duplicate text, anchors) `total` is not a row count; stop on a short page.
 Rows of grouped reports list at most 4 pages each; the full set comes from
 `get_sublist(analysis: duplicate-text-paragraphs, item: <hash>)` (its `limit` is ignored). Never

@@ -263,7 +263,8 @@ gained".
 
 Both overflow (~58k characters) and both return **one page of a larger total**: 100 rows of 499
 new and 100 of 500 lost. `limit` and `offset` work (offset a multiple of limit); the script says
-when the window may reach past the page you have. Page one holds the newest
+when the window may reach past the page you have. Every row is billed, so fetch the next page only
+when the script says the week reaches past page one. Page one holds the newest
 rows, so on a busy domain it covers roughly the last week and on a quiet one it may span months.
 Filter by date yourself and name the window:
 

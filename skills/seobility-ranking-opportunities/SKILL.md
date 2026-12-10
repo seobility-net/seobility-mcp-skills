@@ -117,11 +117,17 @@ proof that nobody searches.
 
 ## Method
 
-### 1. Pull the tracked set — one call
+### 1. Pull the tracked set — one call per 500 keywords
 
-`list_keywords(project_id)` returns every monitored keyword with everything this skill needs in a
-single payload: `rank`, `rank_change`, `search_volume`, `best_ranking_url`, `search_engine_name`,
+`list_keywords(project_id, limit: 500)` returns the monitored keywords with everything this skill
+needs: `rank`, `rank_change`, `search_volume`, `best_ranking_url`, `search_engine_name`,
 `visibility`, `ai_overview`, and `intents`.
+
+**Always pass `limit: 500`.** Without it the call returns only the first 100 rows, and the skill
+would rank a sample as if it were the whole set. `pagination.total` is the full count. Above 500,
+page with `offset: 500, 1000, …` and pass every page file to the script, which warns when rows are
+missing. Every row is billed, so on a set above 500 keywords ask first whether to read all of it or
+only one market (`--market`); name it as "a larger read", never with a credit figure.
 
 **This payload overflows the tool-result limit on any real project** (~150 keywords ≈ 83k
 characters). It gets written to a file. Do not read that file into context — run

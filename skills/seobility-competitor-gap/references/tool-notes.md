@@ -68,8 +68,9 @@ arrived inline every time (30.09. and 01.10.2026), not as a saved file.
 About 100 related searches for a big seed ("frontend", 01.10.2026), 1 to 18 for small ones (2, 1 and
 18 rows on three keywords the same day; a low-volume seed
 returns one or two, and two seeds returned none), not the 30-100 first noted. Each row has
-`search_volume`, `competition` (Google Ads, 0-1, not ranking difficulty), `cpc` and `intents`. The
-cheap call of the run. A volume of 0 or none is shown as "<10" in reports.
+`search_volume`, `competition` (Google Ads, 0-1, not ranking difficulty), `cpc` and `intents`. A
+flat price per call, well below the term analysis, whatever the row count. A
+volume of 0 or none is shown as "<10" in reports.
 
 - On a German market it mixes English and German variants ("saas seo agency" on google.de) and
   matches words, not meaning (a search for photos of an Italian buffet restaurant came back for the German seed "image SEO").
@@ -85,6 +86,10 @@ unrelated term ("jimdo seo"). `keyword_questions_and_similar_searches` returned 
 ("what exactly does seo mean"), all with volume 0, and an empty `similar_searches`. Neither is worth
 calling by default; the questions tool is the fallback when an FAQ needs real questions and
 autocomplete has none.
+
+`keyword_similar` is billed by rows returned in blocks, with a minimum per call, and
+returns 100 rows by default (up to 1,000 with `limit`). A smaller `limit` therefore saves nothing;
+never raise it above the default for this skill.
 
 ## `backlink_check`
 

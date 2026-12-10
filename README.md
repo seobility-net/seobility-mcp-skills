@@ -96,7 +96,10 @@ changed on my site this week?", and the assistant picks the right skill.
   exception: if your last crawl is more than 30 days old, `seobility-audit-triage` and
   `seobility-findings-to-tickets` ask whether you want a fresh one, and start it only if you say yes.
 - **MCP calls use credits.** The skills work from the data Seobility has already stored for your
-  project wherever they can, and keep expensive live checks to a minimum.
+  project wherever they can, and keep expensive live checks to a minimum. Many list calls are
+  billed per row, so the skills ask only for the rows they need, and they check with you before
+  reading a very large keyword set in full. To see your balance, ask the assistant to check your
+  MCP credits.
 - **Seobility shows you what to fix. You make the change.** The skills don't fix issues on your
   website, and they don't guarantee ranking gains.
 - **The Seobility MCP is in beta.** Tool responses can still change, and a skill may occasionally

@@ -166,8 +166,13 @@ told.
 ### 3. Keyword coverage — three numbers, and two of them are not what they look like
 
 ```bash
-python scripts/setup_check.py keywords <saved-file> --room <available_for_venture> --created <created_date>
+python scripts/setup_check.py keywords <saved-file> [<page-2-file> ...] --room <available_for_venture> --created <created_date>
 ```
+
+Call `list_keywords(project_id, limit: 500)`. Without `limit` it returns only the first 100 rows,
+and every count below would be too low. Above 500 rows, page with `offset: 500, 1000, …` and pass
+every page file; the script says when rows are still missing. Every row is billed: on a set above
+500 rows, ask before reading all of it, without naming a credit figure.
 
 `list_keywords` overflows on any real project (168,000 characters at 335 keywords), so it goes to
 a file. Do not read that file. It is also the keyword count: the script counts its rows, so
@@ -214,9 +219,11 @@ account has left.
 ### 4. Untracked demand — optional, and never passed through raw
 
 Only when the coverage section found a gap worth filling. `get_rankings_keyword_suggestions`
-returns **up to 500 rows (observed 0 to 500) with no paging and no filter** — 116,000 characters on a
-project with four monitored keywords. This is the call behind the reported 110–117k-character context
-blowouts, and it reproduces on the smallest project in the account.
+returns up to 500 suggestions, sorted by `rating` (highest first), 100 per call by default, and
+every row is billed. **Call it without `limit`:** the first 100 rows hold the best-rated
+candidates, which is all the shortlist uses. Never page through the rest. 500 rows came to
+116,000 characters on a project with four monitored keywords, so 100 rows are still around
+23,000: never pass the result through raw, always through the script.
 
 ```bash
 python scripts/setup_check.py suggestions <saved-file> --top 10 --min-rating 40

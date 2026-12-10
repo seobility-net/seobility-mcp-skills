@@ -24,14 +24,19 @@ Verified against a project with roughly 150 monitored keywords.
 | `intents` | informational / navigational / commercial / transactional, in percent |
 | `tags` | the user's own keyword tags, if they use them |
 
-Cost: a stored-data call, at the cheap end.
+**Rows, paging and cost (since December 2026, verified 10.12.2026).** It
+returns 100 rows by default and at most 500 per call, and takes `limit` and `offset`;
+`pagination.total` is the full count (`limit: 1` is enough to read it). Every row
+returned is billed, so a full read costs in proportion to the set: a 1,900-keyword agency project
+takes four calls and is the most expensive stored-data read this skill makes. Call it with
+`limit: 500`; never rely on the default, which silently drops everything after row 100.
 
-It has no ranking date, no `date_added` and no `limit`/`offset`. The date and `date_added` of a
-keyword come from `get_keyword_overview` (below).
+It has no ranking date and no `date_added`. Both come from `get_keyword_overview` (below).
 
 **It overflows the tool-result limit.** ~150 keywords came to ~83,000 characters and were written
-to a file. A 1,900-keyword agency project would be roughly ten times that. Never read the file
-into context — filter it with `scripts/ranking_opportunities.py`.
+to a file. Never read the file into context — filter it with `scripts/ranking_opportunities.py`,
+which takes several page files at once and warns when `pagination.total` is larger than the rows
+it was given.
 
 ## Traps
 

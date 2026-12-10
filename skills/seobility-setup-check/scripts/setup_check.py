@@ -5,17 +5,19 @@ Three of the calls this skill makes overflow the tool result on real projects an
 get written to a file instead:
 
     list_keywords                      168,000 chars at 335 keywords
-    get_rankings_keyword_suggestions   116,000 chars at   4 keywords (up to 500 rows)
+    get_rankings_keyword_suggestions   116,000 chars at 500 rows
     list_crawls                        up to 100 crawl rows
 
-Never read those files into the conversation. Run the matching subcommand and read
-the summary.
+All three return 100 rows by default and at most 500 per call; `limit` and `offset`
+reach the rest, and every row is billed. Never read those files into the conversation.
+Run the matching subcommand and read the summary.
 
-    python scripts/setup_check.py keywords    <file> [--room N] [--created YYYY-MM-DD]
+    python scripts/setup_check.py keywords    <file> [<file> ...] [--room N] [--created YYYY-MM-DD]
     python scripts/setup_check.py suggestions <file> [--top N] [--min-rating N]
     python scripts/setup_check.py crawls      <file> [--page-limit N] [--budget-reached true|false]
 
-<file> may be - to read the JSON from stdin.
+<file> may be - to read the JSON from stdin. `keywords` takes every page of a set
+fetched with limit/offset and says when rows are still missing.
 
 Every subcommand prints a compact block meant to be read by the assistant, not
 pasted into the report.
@@ -38,6 +40,32 @@ def load(path):
     if isinstance(payload, dict) and "data" in payload:
         return payload["data"]
     return payload
+
+
+def load_pages(paths, what):
+    """Several pages of one paged list merged. Prints a line when rows are still missing."""
+    rows, total = [], None
+    for path in paths:
+        if path == "-":
+            payload = json.load(sys.stdin)
+        else:
+            with open(path, encoding="utf-8") as fh:
+                payload = json.load(fh)
+        page = payload.get("data", payload) if isinstance(payload, dict) else payload
+        rows.extend(page or [])
+        if isinstance(payload, dict):
+            total = (payload.get("pagination") or {}).get("total", total)
+    seen, unique = set(), []
+    for r in rows:
+        key = r.get("id")
+        if key is None or key not in seen:
+            seen.add(key)
+            unique.append(r)
+    if isinstance(total, int) and total > len(unique):
+        print("NOTE: %d of %d %s loaded. Fetch every page with limit: 500 (offset 0, 500, "
+              "1000 ...) and pass all page files; until then the counts below are too low.\n"
+              % (len(unique), total, what))
+    return unique
 
 
 def pct(part, whole):
@@ -66,7 +94,7 @@ def days_since(value):
 # --------------------------------------------------------------------------
 
 def cmd_keywords(args):
-    rows = load(args.file)
+    rows = load_pages(args.file, "keyword rows")
     if not rows:
         print("MONITORED KEYWORDS: none. Ranking Monitoring is not set up for this project.")
         return
@@ -170,7 +198,7 @@ def cmd_suggestions(args):
     engines = Counter(r.get("search_engine") for r in rows)
 
     print("KEYWORD SUGGESTIONS (candidates that are NOT currently monitored)")
-    print("  rows                 %d (no paging, no filter)" % len(rows))
+    print("  rows                 %d" % len(rows))
     print("  reasons              %s" % dict(reasons))
     print("  search engines       %s" % dict(engines))
     print("  note: the suggestion engine can differ from the engines the project monitors.")
@@ -316,7 +344,7 @@ def main():
     sub = parser.add_subparsers(dest="command")
 
     p = sub.add_parser("keywords", help="coverage summary from a saved list_keywords")
-    p.add_argument("file")
+    p.add_argument("file", nargs="+", help="every page file when fetched with limit/offset")
     p.add_argument("--room", type=int, default=None,
                    help="available_for_venture from get_rankings_keyword_limit")
     p.add_argument("--top", type=int, default=5,

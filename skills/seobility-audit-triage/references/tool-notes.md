@@ -437,5 +437,13 @@ and `get_rankings_landingpages`. Each report in the plan adds a `filters` probe 
 the clustering (`limit: 25` keeps them small); skip both for a count of 1 or 2.
 `pages-non-indexable` adds one call when the crawled/indexable gap is large. Make the one
 `get_report_meta` call on `pages-broken`: it costs the same history dump as any other report and
-also answers whether the broken pages are new. `get_credits` reports the balance, the monthly
-allowance and the reset date.
+also answers whether the broken pages are new. `get_credits` reports the balance, the plan
+allowance, booked credit packs and the reset date.
+
+**Billing per row (since December 2026, verified 10.12.2026).** `get_report`, `list_crawls`
+and `get_rankings_landingpages` are billed by the rows they return; a call that returns no rows
+costs nothing. Their `limit` therefore sets the cost: `limit: 1` for a `filters` probe, `limit: 25`
+for clustering, `limit: 5` on `list_crawls`. A `limit` above 500 is cut to 500.
+`get_site_audit_problems` is flat per call, `list_projects` is free. The per-page tools
+(`get_page_media_files` and the other `get_page_*` detail calls) are billed per row up to a cap per
+call; `get_page_incoming_links` and `get_page_outgoing_links` are list reads, billed per row.

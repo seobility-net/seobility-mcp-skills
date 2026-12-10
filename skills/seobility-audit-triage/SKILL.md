@@ -326,8 +326,10 @@ verdict) are one edit.
 
 ### 7. Weight the groups by what the pages are worth
 
-`get_rankings_landingpages(project_id, timescale="weeks")` returns every ranking URL with
-`visibility` and `keywords_count`. Use it one way: **an issue on pages that already rank outranks the
+`get_rankings_landingpages(project_id, timescale="weeks", limit: 500)` returns the ranking URLs
+with `visibility` and `keywords_count` (100 without `limit`, at most 500 per call; every row is
+billed). `pagination.total` is the full count: when it is larger than the rows you have, say that
+the ranking check covers only part of the ranking pages. Use it one way: **an issue on pages that already rank outranks the
 same issue on pages that do not.** Say how many of a group's pages rank and name two or three. It
 also resolves the `~` rules: a deep page that earns rankings is worth work. Never turn it into a
 traffic estimate or multiply it into the score.

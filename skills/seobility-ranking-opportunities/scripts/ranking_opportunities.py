@@ -105,6 +105,39 @@ def load(path):
     return payload.get("data", payload) if isinstance(payload, dict) else payload
 
 
+def load_pages(paths):
+    """One list_keywords payload, or its pages merged. Warns when rows are missing.
+
+    list_keywords returns 100 rows by default and at most 500 per call; `limit` and `offset`
+    reach the rest. A payload that holds fewer rows than `pagination.total` is a sample.
+    """
+    rows, total = [], None
+    for path in paths:
+        if path == "-":
+            payload = json.load(sys.stdin)
+        else:
+            with open(path, encoding="utf-8") as fh:
+                payload = json.load(fh)
+        page = payload.get("data", payload) if isinstance(payload, dict) else payload
+        if not isinstance(page, list):
+            sys.exit(f"Unexpected payload in {path}: expected a list under 'data'.")
+        rows.extend(page)
+        if isinstance(payload, dict):
+            total = (payload.get("pagination") or {}).get("total", total)
+    # A page passed twice would count its keywords twice.
+    seen, unique = set(), []
+    for r in rows:
+        key = r.get("id")
+        if key is None or key not in seen:
+            seen.add(key)
+            unique.append(r)
+    if isinstance(total, int) and total > len(unique):
+        print(f"WARNING: {len(unique)} of {total} monitored keywords loaded. Fetch every page with "
+              "list_keywords(limit: 500, offset: 0, 500, 1000 ...) and pass all page files. "
+              "Until then the candidates below are a sample.\n")
+    return unique
+
+
 def rank_of(row):
     """`rank` is an int when ranking, and `false` or `null` when not. Both mean 'no position'."""
     rank = row.get("rank")
@@ -357,9 +390,7 @@ def wrong_page_rows(ranked, rows, suspect, scope=None):
 
 
 def cmd_keywords(args):
-    rows = load(args.path)
-    if not isinstance(rows, list):
-        sys.exit("Unexpected payload: expected a list under 'data'.")
+    rows = load_pages(args.path)
     monitored_all = len(rows)
     if args.market:
         rows = [r for r in rows if r.get("search_engine_name") == args.market]
@@ -828,7 +859,8 @@ def cmd_serp(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("path", nargs="?", help="Saved list_keywords payload (JSON), or - for stdin")
+    ap.add_argument("path", nargs="*", help="Saved list_keywords payload (JSON), or - for stdin. "
+                    "Pass every page file when the set was fetched with limit/offset")
     ap.add_argument("--top", "--limit", dest="top", type=int, default=None,
                     help=f"Keywords to pick (default {TOP}, {SCREEN_TOP} with --screen); "
                          "--limit is the old name")
