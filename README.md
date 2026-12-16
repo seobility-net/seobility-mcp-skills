@@ -102,8 +102,6 @@ changed on my site this week?", and the assistant picks the right skill.
   MCP credits.
 - **Seobility shows you what to fix. You make the change.** The skills don't fix issues on your
   website, and they don't guarantee ranking gains.
-- **The Seobility MCP is in beta.** Tool responses can still change, and a skill may occasionally
-  trip over one.
 
 ## Make them your own
 
