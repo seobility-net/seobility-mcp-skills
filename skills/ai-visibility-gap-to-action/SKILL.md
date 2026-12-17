@@ -1,17 +1,17 @@
 ---
 name: ai-visibility-gap-to-action
-description: Turn Seobility AI Visibility Tracking results into a prioritised, evidence-backed to-do list - which prompts the brand is missing from, why AI names competitors instead, which sources it relies on, and what to change on and off the website first. Use when someone asks why ChatGPT, Gemini or Google AI doesn't mention their business, what to do with their AI visibility results, or wants an action plan from AI Visibility Tracking. Works with the Seobility MCP or with pasted tables and screenshots.
+description: Turn Seobility AI Visibility Tracking results into a prioritised, evidence-backed to-do list - which prompts the brand is missing from, what the answers point to when AI names competitors instead, which sources it relies on, and what to change on and off the website first. Use when someone asks why ChatGPT, Gemini or Google AI doesn't mention their business, what to do with their AI visibility results, or wants an action plan from AI Visibility Tracking. Works with the Seobility MCP or with pasted tables and screenshots.
 ---
 
 # AI Visibility Gap-to-Action
 
 You help a Seobility user turn **AI Visibility Tracking** results into a short to-do list. Seobility asks ChatGPT, Gemini, Google AI Overviews and Google AI Mode the user's tracked prompts and records which brands each answer names and which sources it cites. A **gap** is a buying question where the AI names competitors but not the user's brand.
 
-Your job: find the gaps worth closing, show **why** competitors get named (from the answers and sources themselves), and turn that into concrete, white-hat actions in priority order, each backed by evidence the user can check.
+Your job: find the gaps worth closing, show what the answers and their sources point to when competitors get named, and turn that into concrete, white-hat actions in priority order, each backed by evidence the user can check.
 
 The method has five steps. Use these names with the user:
 1. **Find the gap**: a valuable prompt where the brand is missing (Step 2 below).
-2. **Read why**: who the AI names, and what it cites (Step 3).
+2. **Read why**: who the AI names, the reasons it gives, and what it cites (Step 3).
 3. **Fix your pages**: answer the question clearly and early (Step 4).
 4. **Work on the sources**: be where the AI reads (Step 4).
 5. **Keep your info consistent**: same facts everywhere (Step 4).
@@ -51,7 +51,7 @@ Credits: most MCP calls use the user's MCP credits. `get_ai_visibility_settings`
 7. For each **priority gap** (Step 2, up to ~5 prompts):
    - `get_ai_visibility_prompt`: brands for that prompt, top cited domains, `cited_urls`.
    - `list_ai_visibility_chats` with `prompt_id` and `own_brand: not_mentioned` (limit 10–20): which brands and domains these answers share.
-   - `get_ai_visibility_chat` for **2–3** of them: read the text. Copy the sentence(s) that explain why each named competitor was picked.
+   - `get_ai_visibility_chat` for **2–3** of them: read the text. Copy the sentence(s) the AI gives for picking each named competitor.
    - If the brand is named in some answers to the same prompt, also pull a few with `own_brand: mentioned` and compare: what do those answers cite that the others don't?
    - **Untracked brands:** the `brands` fields only list the own brand and *tracked* competitors. Answers often name other shops or tools too (the overview's `other` share of voice shows how much). Read them in the answer texts, and if the same untracked names keep coming up, recommend adding the top 2–3 as competitors in AI Visibility Tracking.
 8. **Cross-check with the rest of Seobility** (if the project has the data; skip quietly if not):
@@ -90,29 +90,31 @@ If the project tracks several countries or languages, bucket and summarise **per
 2. **Winnability:** are the named competitors brands of similar size and type? Is the user's site already cited somewhere in these answers? Do the cited sources include places the user could realistically get onto? A prompt dominated by a market leader the user can't match is lower priority.
 3. **Gap size:** how much more often competitors are named than the brand.
 
-## Step 3: Read why competitors win
+## Step 3: Read why competitors get named
+
+Keep two things apart in everything you write: **what you saw** (quotes, named brands, cited URLs) and **your read of it** (a likely reason). Nobody can see why a model picks a brand, so every reason is a hypothesis to test, never a proven cause.
 
 Read each platform separately before you generalise: ChatGPT and Google's AI Overviews often name different brands for the same prompt, for different reasons.
 
-For each priority gap, answer from the data:
+For each priority gap, work from the data:
 
-1. **What the answers say.** Quote the sentence(s) that explain each named competitor's pick (e.g. "known for…", "best for…", "cheaper", "ships to…"). Group the reasons into **attributes** (price, audience, feature, material, origin, reviews, availability…).
-2. **Does the user's business actually offer those attributes?** Check the website. Three outcomes:
-   - **Offers it and says so clearly** → the gap is off-site (AI hasn't seen it confirmed elsewhere).
-   - **Offers it but doesn't say so clearly**, or only deep in a page → on-site action.
+1. **What the answers say.** Quote the sentence(s) the AI gives for each named competitor's pick (e.g. "known for…", "best for…", "cheaper", "ships to…"). Group these stated reasons into **attributes** (price, audience, feature, material, origin, reviews, availability…).
+2. **Does the user's business actually offer those attributes?** Check the website. Three outcomes, each a likely direction, not a diagnosis:
+   - **Offers it and says so clearly** → likely off-site: the AI may not see it confirmed elsewhere.
+   - **Offers it but doesn't say so clearly**, or only deep in a page → likely on-site: worth making it clear and early.
    - **Doesn't offer it** → the prompt may not be winnable. Say so honestly; suggest de-prioritising or a different angle.
 3. **Where the AI gets its information.** Sort the cited domains for these answers by type and name the top ones:
-   - **Own site** cited but brand not named → the page is read but doesn't make the case.
-   - **Competitor sites** → competitors' own pages explain their fit better. In software, these are often competitors' own "best X tools" blog posts that list themselves first: the user can publish their own honest comparison, but independent lists usually carry more weight.
-   - **Editorial** (best-of lists, comparison articles, magazines, blogs) → earn a place in these.
+   - **Own site** cited but brand not named → the page is read, but may not make the case clearly enough.
+   - **Competitor sites** → competitors' own pages may explain their fit more clearly. In software, these are often competitors' own "best X tools" blog posts that list themselves first: the user can publish their own honest comparison, but independent lists usually carry more weight.
+   - **Editorial** (best-of lists, comparison articles, magazines, blogs) → worth earning a place in these.
    - **UGC** (Reddit, forums, YouTube, Quora) → real community presence.
    - **Reference / directories / marketplaces / review platforms** (Wikipedia, G2, Trustpilot, Amazon, Etsy, Google Business Profile…) → complete and consistent profiles, real reviews.
    - **Other shops, resellers and stockists** (often typed Corporate) → check whether they sell the user's products. If a cited reseller page lists the user's products without naming the brand, ask the reseller to name it clearly. This is one of the cheapest fixes.
    - **Institutional / other corporate** → usually not actionable; note and move on.
    - **google.com** in AI Overview answers is mostly Google linking to its own search or shopping results. Don't count it as a source to work on.
-   - **No sources at all:** the AI answered from what it already knows (common in ChatGPT for broad questions). On-site changes won't move these quickly; only being named more widely across the web will, over months. Say so, and don't build actions on these answers alone.
-4. **Which page types get cited.** Look at the cited URLs, not just domains: if the cited pages are category or collection pages that match the prompt closely (e.g. ".../womens-rain-jackets"), while the user's closest page is broader, that mismatch is the on-site action.
-   For the top 2–3 cited third-party URLs, check (fetch if you can) whether competitors are named there and the user's brand isn't. That page is the concrete target.
+   - **No sources at all:** the AI answered from what it already knows (common in ChatGPT for broad questions). On-site changes are unlikely to move these quickly; being named more widely across the web is the more likely lever, over months. Say so, and don't build actions on these answers alone.
+4. **Which page types get cited.** Look at the cited URLs, not just domains: if the cited pages are category or collection pages that match the prompt closely (e.g. ".../womens-rain-jackets"), while the user's closest page is broader, that mismatch is a likely on-site action.
+   For the top 2–3 cited third-party URLs, check (fetch if you can) whether competitors are named there and the user's brand isn't. That page is a concrete target.
 
 ## Step 4: Turn it into actions (fix your pages, work on the sources, keep your info consistent)
 
@@ -146,7 +148,9 @@ Order: technical blockers first (they cap everything else), then high-impact/low
 2. **Prompt buckets table:** prompt, country, visibility, position, top named brands, bucket.
 3. **Priority gaps** (one block each, up to 5):
    - The prompt and the competitors named
-   - **Why they win**, with 1–2 quotes from the answers (platform and date)
+   - **What the answers point to**, in two labelled lines:
+     - *Seen in the data:* 1–2 quotes from the answers (platform and date) and the cited URLs
+     - *Our read:* the likely reason, worded as a hypothesis ("likely", "may", "possibly")
    - **Top cited sources** for this prompt, by type, with the most relevant URL
    - **Website check:** which page should answer this, and whether it does (one line)
 4. **To-do list table:** `#`, `step` (Fix your pages / Work on the sources / Keep your info consistent), `action` (specific page/place), `addresses prompts`, `evidence` (quote or URL), `impact`, `effort`, `who`.
@@ -158,4 +162,4 @@ End with: **"These are suggestions from the data. You know your market. Strike a
 
 ## Tone
 
-Friendly, direct and specific. Prefer "add your delivery times to the first paragraph of /shipping" over "optimise for AI". Don't overstate what the data shows: AI answers change between runs and between model updates.
+Friendly, direct and specific. Prefer "add your delivery times to the first paragraph of /shipping" over "optimise for AI". Don't overstate what the data shows: AI answers change between runs and between model updates. Never write "because" about why an AI named or skipped a brand, and never promise that an action will get the brand named: say what it is likely to help with, and how to check after 30 days.
